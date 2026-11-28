@@ -1,0 +1,130 @@
+/* Picture frames, shared by the gallery wall and the viewing room.
+   Markup: .frame.frame--{style} > .frame__mat > .frame__canvas > img
+   --fw sets the moulding width; --sx/--sy move the cast shadow (the viewing room drives them from the light). */
+
+.frame {
+  --fw: 22px;
+  --sx: 0px;
+  --sy: 18px;
+  position: relative;
+  display: inline-block;
+  padding: var(--fw);
+  line-height: 0;
+  isolation: isolate;
+}
+.frame__mat { position: relative; line-height: 0; }
+.frame__canvas { position: relative; overflow: hidden; line-height: 0; }
+.frame__canvas img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the canvas sits slightly recessed inside the moulding */
+.frame__canvas::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 calc(var(--fw) * .5) rgba(0, 0, 0, .45), inset 0 2px 3px rgba(0, 0, 0, .35);
+}
+
+/* ---------- Ornate gilt (Baroque / Romantic) ---------- */
+.frame--gilt {
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 246, 214, .55), transparent 45%),
+    repeating-linear-gradient(90deg, rgba(90, 55, 10, .18) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(0deg, rgba(90, 55, 10, .18) 0 1px, transparent 1px 5px),
+    linear-gradient(135deg, #7a5212 0%, #e9c96e 16%, #a07626 32%, #f7e09a 48%, #8c6219 64%, #d9b45c 82%, #6b470f 100%);
+  box-shadow:
+    inset 0 0 0 1px #3d2806,
+    inset 0 0 0 4px #c9a148,
+    inset 0 0 0 5px #5a3c0b,
+    inset 0 0 0 calc(var(--fw) * .42) rgba(0, 0, 0, 0),
+    inset 0 0 calc(var(--fw) * .9) calc(var(--fw) * .1) rgba(70, 40, 4, .55),
+    var(--sx) var(--sy) calc(var(--sy) * 1.6 + 14px) -6px rgba(0, 0, 0, .5),
+    calc(var(--sx) * .3) calc(var(--sy) * .3 + 2px) 4px rgba(0, 0, 0, .3);
+}
+.frame--gilt::before, .frame--gilt-light::before {
+  /* raised inner bead + corner rosettes */
+  content: ""; position: absolute; inset: calc(var(--fw) * .5); pointer-events: none; z-index: 1;
+  border: calc(var(--fw) * .16) solid transparent;
+  border-image: repeating-linear-gradient(90deg, #f6dc8c 0 3px, #8b621a 3px 5px, #e3c06a 5px 8px) 10;
+  opacity: .8;
+}
+.frame--gilt::after, .frame--gilt-light::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background:
+    radial-gradient(circle at calc(var(--fw) * .5) calc(var(--fw) * .5), #fff2c0 0 8%, #b48a33 22%, transparent 34%) top left / calc(var(--fw) * 2) calc(var(--fw) * 2) no-repeat,
+    radial-gradient(circle at calc(100% - var(--fw) * .5) calc(var(--fw) * .5), #fff2c0 0 8%, #b48a33 22%, transparent 34%) top right / calc(var(--fw) * 2) calc(var(--fw) * 2) no-repeat,
+    radial-gradient(circle at calc(var(--fw) * .5) calc(100% - var(--fw) * .5), #fff2c0 0 8%, #b48a33 22%, transparent 34%) bottom left / calc(var(--fw) * 2) calc(var(--fw) * 2) no-repeat,
+    radial-gradient(circle at calc(100% - var(--fw) * .5) calc(100% - var(--fw) * .5), #fff2c0 0 8%, #b48a33 22%, transparent 34%) bottom right / calc(var(--fw) * 2) calc(var(--fw) * 2) no-repeat;
+}
+.frame--gilt .frame__mat, .frame--gilt-light .frame__mat { box-shadow: 0 0 0 2px #2a1b04, 0 0 0 3px #c7a04c; }
+
+/* ---------- Champagne gilt (Impressionist) ---------- */
+.frame--gilt-light {
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255, 252, 236, .7), transparent 50%),
+    repeating-linear-gradient(45deg, rgba(150, 120, 60, .14) 0 2px, transparent 2px 6px),
+    linear-gradient(135deg, #b99a5a 0%, #f1e2b4 20%, #c8aa68 38%, #fbf0cd 52%, #b8964f 70%, #e8d39e 86%, #a5864a 100%);
+  box-shadow:
+    inset 0 0 0 1px #6e5626, inset 0 0 0 4px #e7d3a0, inset 0 0 0 5px #8d723a,
+    inset 0 0 calc(var(--fw) * .8) rgba(110, 85, 30, .4),
+    var(--sx) var(--sy) calc(var(--sy) * 1.6 + 14px) -6px rgba(0, 0, 0, .42),
+    calc(var(--sx) * .3) calc(var(--sy) * .3 + 2px) 4px rgba(0, 0, 0, .25);
+}
+
+/* ---------- Flat incised gold (Klimt) ---------- */
+.frame--gold-flat {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--fw) * .3), rgba(80, 50, 0, .35) calc(var(--fw) * .3) calc(var(--fw) * .3 + 1px)),
+    linear-gradient(160deg, #a8802a, #f4d77a 25%, #c79a38 45%, #fae6a0 60%, #b8892c 80%, #e0bb5c);
+  box-shadow:
+    inset 0 0 0 1px #4a3005,
+    inset 0 0 0 calc(var(--fw) * .18) #d8b252,
+    inset 0 0 0 calc(var(--fw) * .18 + 1px) #5e3f08,
+    inset 0 0 0 calc(var(--fw) * .62) rgba(0, 0, 0, 0),
+    inset 0 0 0 calc(var(--fw) * .62 + 1px) rgba(70, 45, 5, .6),
+    var(--sx) var(--sy) calc(var(--sy) * 1.6 + 14px) -6px rgba(0, 0, 0, .45),
+    calc(var(--sx) * .3) calc(var(--sy) * .3 + 2px) 4px rgba(0, 0, 0, .28);
+}
+.frame--gold-flat .frame__mat { box-shadow: 0 0 0 2px #3a2604; }
+
+/* ---------- Walnut with gold slip ---------- */
+.frame--walnut {
+  background:
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, .18) 0 1px, transparent 1px 7px, rgba(255, 220, 170, .05) 7px 9px, transparent 9px 13px),
+    linear-gradient(135deg, #2c1a0e, #5b3820 30%, #3a2313 55%, #6a4429 75%, #2a180c);
+  box-shadow:
+    inset 0 0 0 1px #140a03,
+    inset 0 2px 1px rgba(255, 220, 170, .18),
+    inset 0 0 calc(var(--fw) * .6) rgba(0, 0, 0, .55),
+    var(--sx) var(--sy) calc(var(--sy) * 1.6 + 14px) -6px rgba(0, 0, 0, .5),
+    calc(var(--sx) * .3) calc(var(--sy) * .3 + 2px) 4px rgba(0, 0, 0, .3);
+}
+.frame--walnut .frame__mat { box-shadow: 0 0 0 calc(var(--fw) * .14) #c49a45, 0 0 0 calc(var(--fw) * .14 + 1px) #3a2410; }
+
+/* ---------- Thin black with paper mat (prints) ---------- */
+.frame--black-mat {
+  --fw: 12px;
+  background: linear-gradient(135deg, #222, #0b0b0b 40%, #2a2a2a 60%, #0d0d0d);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    var(--sx) var(--sy) calc(var(--sy) * 1.6 + 14px) -6px rgba(0, 0, 0, .42),
+    calc(var(--sx) * .3) calc(var(--sy) * .3 + 2px) 4px rgba(0, 0, 0, .25);
+}
+.frame--black-mat .frame__mat {
+  padding: calc(var(--fw) * 2.6);
+  background: #f4efe3;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1), inset 0 2px 6px rgba(0, 0, 0, .18);
+}
+.frame--black-mat .frame__canvas { box-shadow: 0 0 0 1px #d9d1bf, 0 0 0 3px #fbf8f0, 0 0 0 4px rgba(0, 0, 0, .12); }
+
+/* ---------- White float (modern / De Stijl) ---------- */
+.frame--white-float {
+  --fw: 10px;
+  background: linear-gradient(135deg, #ffffff, #ecebe8 50%, #fafafa);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, .06),
+    var(--sx) var(--sy) calc(var(--sy) * 1.6 + 14px) -6px rgba(0, 0, 0, .32),
+    calc(var(--sx) * .3) calc(var(--sy) * .3 + 2px) 4px rgba(0, 0, 0, .16);
+}
+.frame--white-float .frame__mat { padding: calc(var(--fw) * .8); background: #e9e7e2; box-shadow: inset 0 0 6px rgba(0, 0, 0, .25); }
+.frame--white-float .frame__canvas { box-shadow: 2px 4px 8px rgba(0, 0, 0, .25); }
+.frame--white-float .frame__canvas::after { box-shadow: none; }
+
+/* ---------- No frame ---------- */
+.frame--none { padding: 0; box-shadow: var(--sx) var(--sy) calc(var(--sy) * 1.6 + 14px) -6px rgba(0, 0, 0, .45); }

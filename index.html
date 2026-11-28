@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Andrew's Art Gallery</title>
+  <meta name="description" content="A small online gallery of famous artworks Andrew loves, with his notes on each.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/frames.css">
+  <link rel="stylesheet" href="css/gallery.css">
+</head>
+<body>
+  <div class="wall" aria-hidden="true"></div>
+
+  <header class="hero">
+    <p class="hero__eyebrow">Est. 2026 · Open every hour</p>
+    <h1 class="hero__title">Andrew’s <em>Art</em> Gallery</h1>
+    <p class="hero__lede">Paintings I keep coming back to, hung on one long white wall.<br>Click any work to step inside it.</p>
+    <div class="hero__scroll" aria-hidden="true"><span></span></div>
+  </header>
+
+  <main id="hang" class="hang" aria-label="The collection"></main>
+
+  <section id="archive" class="archive" aria-label="The archive" hidden></section>
+
+  <footer class="floor">
+    <div class="bench" aria-hidden="true"><div class="bench__top"></div><div class="bench__leg"></div><div class="bench__leg"></div></div>
+    <p class="floor__sig">— curated by <span id="secretSignIn" class="sig-name">Andrew</span></p>
+    <p class="floor__note">Images courtesy of Wikimedia Commons. All works shown are in the public domain.</p>
+    <button id="signOut" class="link-btn" type="button" hidden>Sign out</button>
+  </footer>
+
+  <button id="addArt" class="fab" type="button" hidden>+ Hang a new work</button>
+
+  <div id="transition" class="transition" aria-hidden="true"></div>
+
+  <dialog id="artDialog" class="dialog">
+    <form id="artForm" method="dialog">
+      <h2 id="dialogTitle">Hang a new work</h2>
+      <div class="drop" id="drop">
+        <input type="file" id="fileInput" accept="image/*">
+        <img id="preview" alt="" hidden>
+        <p id="dropHint"><strong>Drop an image here</strong> or click to choose a file</p>
+      </div>
+      <label class="field"><span>…or an image URL</span><input name="image" type="url" placeholder="https://upload.wikimedia.org/…"></label>
+      <div class="grid2">
+        <label class="field"><span>Title</span><input name="title" required></label>
+        <label class="field"><span>Artist</span><input name="artist"></label>
+        <label class="field"><span>Year</span><input name="year"></label>
+        <label class="field"><span>Medium</span><input name="medium" placeholder="Oil on canvas"></label>
+      </div>
+      <label class="field"><span>Collection</span><input name="collection" placeholder="Museum, city"></label>
+      <div class="grid2">
+        <label class="field"><span>Viewing-room scene</span><select name="theme"></select></label>
+        <label class="field"><span>Frame</span><select name="frame"></select></label>
+      </div>
+      <label class="field"><span>Your commentary</span><textarea name="commentary" rows="4" placeholder="What do you see in it? Why does it stay with you?"></textarea></label>
+      <p class="form-error" id="formError" role="alert"></p>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" id="deleteArt" hidden>Move to archive</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn--ghost" id="cancelArt">Cancel</button>
+        <button type="submit" class="btn" id="saveArt">Hang it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="loginDialog" class="dialog dialog--small">
+    <form id="loginForm" method="dialog">
+      <h2>Curator’s door</h2>
+      <p class="muted">Sign in to hang new works and write your notes.</p>
+      <label class="field"><span>Username</span><input name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+      <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <div class="dialog__actions"><span class="spacer"></span>
+        <button type="button" class="btn btn--ghost" id="cancelLogin">Cancel</button>
+        <button type="submit" class="btn" id="loginBtn">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/store.js"></script>
+  <script src="js/gallery.js"></script>
+</body>
+</html>

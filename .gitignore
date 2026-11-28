@@ -1,0 +1,8 @@
+# private: the curator password hash
+.admin.json
+
+# local tooling and OS clutter
+.claude/
+.DS_Store
+node_modules/
+data/*.tmp
