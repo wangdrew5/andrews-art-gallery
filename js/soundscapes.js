@@ -326,6 +326,41 @@
     };
   });
 
+  // ---------------- Vereshchagin: the wall at Samarkand ----------------
+  S('samarkand', (A, env) => {
+    A.setReverb(3.5, 2, 0.65);
+    const whoosh = motion(A, { f: 700, g: 0.05 });
+    const wind = A.bed({ kind: 'pink', type: 'bandpass', f: 520, q: 1.4, g: 0.03, wet: 0.4 });
+    A.lfo(wind.f.frequency, 0.05, 180);
+    A.lfo(wind.g.gain, 0.08, 0.012);
+    const drone = A.drone({ f: A.mtof(33), type: 'sawtooth', g: 0.01, lp: 220, wet: 0.6 }); // low A, sombre
+    const fifth = A.drone({ f: A.mtof(40), type: 'triangle', g: 0.006, lp: 300, wet: 0.7 });
+    A.lfo(fifth.f.frequency, 0.03, 80);
+    const drum = every(14, 24), lament = every(18, 30);
+    return {
+      update(dt) {
+        whoosh(env);
+        const w = Math.abs((env.state && env.state.wind) || 1);
+        A.set(wind.g.gain, 0.022 + w * 0.012, 0.6);
+        if (drum(dt)) { // a far-off drum roll from inside the citadel
+          let at = 0; for (let i = 0; i < 9; i++) { A.burst({ kind: 'brown', type: 'lowpass', f: 160, f2: 120, a: 0.003, d: 0.35, g: 0.06 * (0.5 + i / 18), pan: 0.4, wet: 0.8, at }); at += i < 6 ? 0.11 : 0.22; }
+        }
+        if (lament(dt)) { // a thin falling phrase, like a distant reed flute
+          const ph = [69, 68, 65, 64]; let at = 0;
+          ph.forEach((n) => { A.tone({ f: A.mtof(n), type: 'triangle', d: 1.4, g: 0.012, pan: -0.4, wet: 0.85, at }); at += 1.1; });
+        }
+      },
+      on: {
+        // musket fire: the nearer the crenel, the louder and sharper the crack
+        shot({ x, k, loud }) {
+          const near = Math.max(0.15, Math.min(1, k || 0.5));
+          A.burst({ kind: 'white', type: 'bandpass', f: 900 + near * 1800, f2: 300, q: 0.8, a: 0.002, d: 0.08 + 0.25 * (1 - near), g: (loud ? 0.22 : 0.12) * near, pan: A.panX(x), wet: 0.35 + (1 - near) * 0.5 });
+          A.burst({ kind: 'brown', type: 'lowpass', f: 300, f2: 90, a: 0.004, d: 0.9, g: (loud ? 0.12 : 0.06) * near, pan: A.panX(x), wet: 0.7 });
+        },
+      },
+    };
+  });
+
   // ---------------- Auto: built from the painting's mood ----------------
   S('auto', (A, env) => {
     const mode = (env.state && env.state.mode) || 'atmospheric';
