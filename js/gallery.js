@@ -7,20 +7,36 @@
   let session = { curator: false, api: false };
 
   // ---------- layout ----------
-  function sizeFor(art) {
-    const vw = Math.min(window.innerWidth, 1600);
+  // Fit every work on one wall: pick the row count that lets paintings be biggest.
+  let cell = { w: 300, h: 300 };
+  function layout() {
+    const n = Math.max(1, artworks.length);
     const mobile = window.innerWidth < 700;
-    const side = mobile ? vw * 0.72 : Math.max(250, vw * 0.25);
-    const area = side * side * (mobile ? 1 : 1.15);
+    const W = Math.min(window.innerWidth, 1800) - (mobile ? 32 : 80);
+    const hangEl = hang.getBoundingClientRect();
+    const H = Math.max(260, (mobile ? window.innerHeight * 1.6 : window.innerHeight - hangEl.top - 250));
+    const label = 54, gapX = mobile ? 28 : 46, gapY = 34;
+    let best = null;
+    for (let rows = 1; rows <= n; rows++) {
+      const cols = Math.ceil(n / rows);
+      const cw = (W - gapX * (cols - 1)) / cols;
+      const ch = (H - gapY * (rows - 1)) / rows - label;
+      const score = Math.min(cw, ch * 1.1);
+      if (ch > 40 && (!best || score > best.score)) best = { score, cw, ch };
+    }
+    if (!best) best = { cw: W, ch: 200 };
+    cell = { w: Math.min(best.cw * 0.86, 460), h: Math.min(best.ch * 0.88, 380) };
+  }
+  function sizeFor(art) {
     const a = Store.aspect(art);
-    let w = Math.sqrt(area * a), h = w / a;
-    const maxW = window.innerWidth * (mobile ? 0.8 : 0.5), maxH = window.innerHeight * 0.62;
-    const s = Math.min(1, maxW / w, maxH / h);
-    return { w: Math.round(w * s), h: Math.round(h * s) };
+    let w = cell.w, h = w / a;
+    if (h > cell.h) { h = cell.h; w = h * a; }
+    return { w: Math.round(w), h: Math.round(h) };
   }
 
   function render() {
     hang.innerHTML = '';
+    layout();
     if (!artworks.length) {
       hang.innerHTML = '<p class="empty">The wall is bare for now.</p>';
       return;
