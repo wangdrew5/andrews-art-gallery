@@ -112,15 +112,15 @@
     const t = document.createElement('div');
     t.className = 'tools';
     const mk = (label, title, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.title = title; b.onclick = fn; t.appendChild(b); };
-    if (i > 0) mk('←', 'Move earlier', async () => { await Store.move(art.id, -1); reload(); });
-    if (i < artworks.length - 1) mk('→', 'Move later', async () => { await Store.move(art.id, 1); reload(); });
+    if (i > 0) mk('←', 'Move earlier', async () => { await Store.move(art.id, -1); liveNote(); reload(); });
+    if (i < artworks.length - 1) mk('→', 'Move later', async () => { await Store.move(art.id, 1); liveNote(); reload(); });
     mk('Edit', 'Edit details', () => openArtDialog(art));
     mk('Archive', 'Take it off the wall (you can hang it back up later)', () => archive(art, true));
     return t;
   }
 
   async function archive(art, on) {
-    await Store.update(art.id, { archived: on });
+    try { await Store.update(art.id, { archived: on }); liveNote(); } catch (e) { alert(e.message); }
     await reload();
   }
 
@@ -156,7 +156,7 @@
       mk('Edit', 'btn btn--ghost', () => openArtDialog(art));
       mk('Delete forever', 'btn btn--ghost btn--danger', async () => {
         if (!confirm(`Delete “${art.title}” forever? It can’t be brought back from here.`)) return;
-        await Store.remove(art.id); await reload();
+        try { await Store.remove(art.id); liveNote(); } catch (e) { alert(e.message); } await reload();
       });
       item.append(frame, label, actions);
       racks.appendChild(item);
@@ -222,11 +222,20 @@
       if (pendingData) data.imageData = pendingData;
       if (!data.image) delete data.image; else if (!pendingData) data.thumb = data.image;
       if (editing) await Store.update(editing.id, data); else await Store.add(data);
+      liveNote();
       dlg.close(); await reload();
       if (!editing) hang.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (err) { formError.textContent = err.message; }
     finally { save.disabled = false; }
   });
+
+  function liveNote() {
+    if (Store.mode !== 'github') return;
+    let t = document.querySelector('.toast');
+    if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+    t.textContent = 'Saved to GitHub ✓ The public site updates in a minute or two.';
+    t.classList.add('show'); clearTimeout(liveNote.t); liveNote.t = setTimeout(() => t.classList.remove('show'), 4200);
+  }
 
   // ---------- the hidden way in: click Andrew's signature in the footer ----------
   const loginDlg = document.getElementById('loginDialog');
@@ -234,8 +243,13 @@
   const loginError = document.getElementById('loginError');
   document.getElementById('secretSignIn').addEventListener('click', () => {
     if (session.curator) return;
-    if (!session.api) { alert('Signing in needs the gallery server. Run “node server.js” in the project folder, then open http://localhost:4321'); return; }
     loginForm.reset(); loginError.textContent = '';
+    // on the live site there's no server, so sign in with a GitHub key instead of a password
+    const useKey = !session.api;
+    document.getElementById('pwFields').hidden = useKey;
+    document.getElementById('keyFields').hidden = !useKey;
+    loginForm.username.required = loginForm.password.required = !useKey;
+    loginForm.ghkey.required = useKey;
     loginDlg.showModal();
   });
   document.getElementById('cancelLogin').onclick = () => loginDlg.close();
@@ -244,11 +258,12 @@
     const btn = document.getElementById('loginBtn');
     btn.disabled = true; loginError.textContent = '';
     try {
-      await Store.login(loginForm.username.value, loginForm.password.value);
+      if (session.api) await Store.login(loginForm.username.value, loginForm.password.value);
+      else { btn.textContent = 'Checking…'; await Store.loginGithub(loginForm.ghkey.value); }
       loginDlg.close();
       await reload();
-    } catch (err) { loginError.textContent = err.message; loginForm.password.select(); }
-    finally { btn.disabled = false; }
+    } catch (err) { loginError.textContent = err.message; (session.api ? loginForm.password : loginForm.ghkey).select(); }
+    finally { btn.disabled = false; btn.textContent = 'Sign in'; }
   });
   signOut.onclick = async () => { await Store.logout(); await reload(); };
   fab.onclick = () => openArtDialog(null);

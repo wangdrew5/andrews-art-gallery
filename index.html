@@ -70,9 +70,25 @@
   <dialog id="loginDialog" class="dialog dialog--small">
     <form id="loginForm" method="dialog">
       <h2>Curator’s door</h2>
-      <p class="muted">Sign in to hang new works and write your notes.</p>
-      <label class="field"><span>Username</span><input name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
-      <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <div id="pwFields">
+        <p class="muted">Sign in to hang new works and write your notes.</p>
+        <label class="field"><span>Username</span><input name="username" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+        <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password"></label>
+      </div>
+      <div id="keyFields" hidden>
+        <p class="muted">On the live site, your edits are saved straight to GitHub. Paste your GitHub key; this browser will remember it.</p>
+        <label class="field"><span>GitHub key</span><input name="ghkey" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+        <details class="keyhelp">
+          <summary>Don’t have a key yet? (one-time, about a minute)</summary>
+          <ol>
+            <li>Open <a id="keyLink" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a> (sign in to GitHub if asked).</li>
+            <li>Name it “Art gallery”, and pick an expiry (up to a year).</li>
+            <li><b>Repository access:</b> Only select repositories → <b>andrews-art-gallery</b>.</li>
+            <li><b>Permissions → Repository → Contents:</b> Read and write.</li>
+            <li>Click <b>Generate token</b>, copy it, and paste it above.</li>
+          </ol>
+        </details>
+      </div>
       <p class="form-error" id="loginError" role="alert"></p>
       <div class="dialog__actions"><span class="spacer"></span>
         <button type="button" class="btn btn--ghost" id="cancelLogin">Cancel</button>

@@ -51,7 +51,7 @@
     const done = () => { document.body.classList.add('img-ready'); resolve(); };
     if (img.complete && img.naturalWidth) return done();
     img.onload = done;
-    img.onerror = () => { img.onerror = done; img.removeAttribute('crossorigin'); img.src = art.image + (art.image.includes('?') ? '&' : '?') + 'nocors'; };
+    img.onerror = () => { img.onerror = done; img.removeAttribute('crossorigin'); const s0 = Store.src(art.image); img.src = s0 + (s0.includes('?') ? '&' : '?') + 'nocors'; };
   });
   loaded.then(() => { if (!art.width && img.naturalWidth) { art.width = img.naturalWidth; art.height = img.naturalHeight; applySize(); } });
   // the auto scene builds its colours from the painting, so give it longer to arrive
@@ -176,8 +176,8 @@
       try {
         const saved = await Store.update(art.id, { commentary: editor.value });
         art.commentary = saved.commentary;
-        renderNotes(); setEditing(false); status.textContent = 'Saved ✓';
-        setTimeout(() => { status.textContent = ''; }, 2500);
+        renderNotes(); setEditing(false); status.textContent = Store.mode === 'github' ? 'Saved ✓ — live in a minute or two' : 'Saved ✓';
+        setTimeout(() => { status.textContent = ''; }, 4500);
       } catch (e) { status.textContent = e.message; }
       finally { editBtn.disabled = false; }
     };

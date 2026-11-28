@@ -30,6 +30,12 @@ On a fresh copy (or a host where you can't keep that file), either run that comm
 
 Everything is saved to `data/artworks.json`, and uploaded images go in `uploads/`.
 
+## Signing in on the live site (GitHub Pages)
+
+The live site has no server, so the hidden **Andrew** link asks for a **GitHub key** instead of a password. Your edits (new works, notes, archiving) are saved straight into this repo, and the public site updates a minute or two later.
+
+One-time setup: create a fine-grained token at https://github.com/settings/personal-access-tokens/new with **Repository access → only `andrews-art-gallery`** and **Permissions → Contents: Read and write**. Paste it into the sign-in box; that browser remembers it until you sign out. Anyone without a key only ever sees the read-only gallery.
+
 ## Putting it online
 
 Host it anywhere that runs Node (Render, Railway, Fly.io, a VPS) with `node server.js`, and serve it over HTTPS. Visitors see a read-only gallery.
