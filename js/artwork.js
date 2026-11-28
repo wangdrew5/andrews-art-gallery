@@ -98,6 +98,25 @@
     getPaintRect: () => { const r = canvasEl.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 }; },
     onLight,
   });
+  // ---------- background on/off (remembered) ----------
+  const bgBtn = $('bgToggle');
+  const setBg = (on) => {
+    Scene.paused = !on;
+    document.body.classList.toggle('bg-off', !on);
+    bgBtn.textContent = on ? 'Background on' : 'Background off';
+    bgBtn.setAttribute('aria-pressed', String(on));
+    if (!on) { // even, neutral light on the painting while the room is off
+      frame.style.setProperty('--lx', '50%'); frame.style.setProperty('--ly', '20%');
+      frame.style.setProperty('--sx', '0px'); frame.style.setProperty('--sy', '18px');
+      canvasEl.style.setProperty('--amb', '1'); tilt.style.transform = '';
+    }
+    try { localStorage.setItem('aag.bg', on ? 'on' : 'off'); } catch {}
+  };
+  let bgOn = true;
+  try { bgOn = localStorage.getItem('aag.bg') !== 'off'; } catch {}
+  setBg(bgOn);
+  bgBtn.addEventListener('click', (e) => { e.stopPropagation(); bgOn = !bgOn; setBg(bgOn); });
+
   // the room's soundscape starts on the first click or key press (browser rule)
   Sound.mountButton();
   Sound.start(Scene.themes[themeName] ? themeName : 'auto', scene.env);

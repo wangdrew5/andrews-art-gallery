@@ -160,3 +160,17 @@ body {
   .hint { display: none; }
   .pager span { display: none; }
 }
+
+/* ---------- background on/off ---------- */
+.topbar__right { display: flex; align-items: center; gap: 14px; }
+.bg-toggle {
+  font: 500 11px "Inter", sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--fg); cursor: pointer;
+  padding: 9px 13px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
+  background: color-mix(in srgb, var(--panel) 60%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  text-shadow: var(--caption-shadow); transition: background .3s, border-color .3s;
+}
+.bg-toggle:hover { background: var(--panel); }
+#scene { transition: opacity .6s ease; }
+body.bg-off #scene { opacity: 0; pointer-events: none; }
+body.bg-off { background: radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--bg) 70%, #3a3630), var(--bg)) !important; }
+@media (max-width: 560px) { .bg-toggle { padding: 8px 10px; letter-spacing: .1em; } .topbar__right { gap: 8px; } }

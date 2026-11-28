@@ -167,6 +167,7 @@
 
     let last = performance.now(), slowAvg = 1 / 60, frames = 0;
     function loop(now) {
+      if (Scene.paused) { last = now; requestAnimationFrame(loop); return; } // background switched off
       const raw = (now - last) / 1000;
       // rAF timestamps can land slightly before performance.now() at start-up: never step backwards
       let dt = Math.max(0, Math.min(0.05, raw)); last = Math.max(last, now);
