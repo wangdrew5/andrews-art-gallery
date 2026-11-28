@@ -153,16 +153,43 @@
     } catch (e) { console.warn('soundscape failed', e); }
   }
 
+  // iPhones mute Web Audio when the ringer switch is on, unless the page is
+  // treated as media playback: ask for that, and play a silent clip in the tap.
+  let silentEl = null;
+  function wakeMediaSession() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try {
+      if (!silentEl) {
+        const n = 2205, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+        const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+        w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+        v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 22050, true); v.setUint32(28, 44100, true);
+        v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+        silentEl = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+        silentEl.loop = true; silentEl.setAttribute('playsinline', '');
+      }
+      const p = silentEl.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  }
+
   function unlock(e) {
     if (e && e.target && e.target.closest && e.target.closest('.snd')) return; // the button handles itself
     if (!enabled) return;
     if (!ensure()) return;
-    if (ctx.state !== 'running') ctx.resume();
+    wakeMediaSession();
+    if (ctx.state !== 'running') {
+      // a buffer played inside the tap is what actually unlocks older iOS
+      try { const src = ctx.createBufferSource(); src.buffer = ctx.createBuffer(1, 1, 22050); src.connect(ctx.destination); src.start(0); } catch (err) {}
+      const r = ctx.resume(); if (r && r.then) r.then(() => { startScape(); renderBtn(); }, () => {});
+    }
     master.gain.setTargetAtTime(0.85, ctx.currentTime, 0.4);
     startScape();
     renderBtn();
   }
-  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
+  // mobile browsers only allow audio from touchend / click, not touchstart / pointerdown
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => addEventListener(ev, unlock, { capture: true, passive: true }));
+  // phones suspend audio when the tab is hidden; pick it back up on return
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ctx && enabled && ctx.state !== 'running') ctx.resume().then(renderBtn, () => {}); });
 
   function renderBtn() {
     if (!btn) return;
@@ -194,7 +221,7 @@
       enabled = !enabled;
       try { localStorage.setItem(PREF, enabled ? 'on' : 'off'); } catch {}
       if (enabled) unlock();
-      else if (ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+      else { if (ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.15); if (silentEl) silentEl.pause(); }
       renderBtn();
     },
     mountButton() {
