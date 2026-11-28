@@ -130,6 +130,7 @@
       ['florence', 'Florence — stone loggia over the city, sun sets with the cursor'],
       ['arles', 'Arles at night — gas-lit café street, cobbles lit by your lantern'],
       ['breeze', 'Breeze — windy summer hilltop, grass and clouds blown by the cursor'],
+      ['downtown', 'Downtown — 1983 plywood wall of paint-stick scrawl; the cursor draws, fast moves smear'],
       ['samarkand', 'Samarkand — citadel wall in gunsmoke; the cursor parts the smoke, click for a volley'],
       ['desert', 'Desert — Giza at sunset, sun tracks the cursor, sand and dust devils'],
     ],

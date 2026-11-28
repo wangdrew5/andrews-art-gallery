@@ -361,6 +361,47 @@
     };
   });
 
+  // ---------------- Basquiat: a downtown wall, 1983 ----------------
+  S('downtown', (A, env) => {
+    A.setReverb(1.6, 3, 0.45);
+    const city = A.bed({ kind: 'brown', type: 'lowpass', f: 260, g: 0.05, wet: 0.2 }); // traffic and the city's hum
+    A.lfo(city.g.gain, 0.05, 0.015);
+    const hum = A.drone({ f: 60, type: 'sine', g: 0.006, lp: 200, wet: 0.1 }); // the bulb
+    const scratch = A.bed({ kind: 'white', type: 'bandpass', f: 2600, q: 1.5, g: 0, wet: 0.15 }); // paint stick on plywood
+    const smear = A.bed({ kind: 'pink', type: 'bandpass', f: 600, q: 0.7, g: 0, wet: 0.2 }); // a loaded brush
+    const siren = every(30, 55), train = every(40, 70);
+    // bebop from an open window: walking bass on the beat, ride cymbal in swing
+    const prog = [[38, 41, 45, 48], [43, 47, 50, 53], [36, 40, 43, 47], [45, 49, 52, 55]];
+    let beat = 0, nextAt = A.now() + 0.5, bar = 0, playing = true;
+    const tempo = 0.36;
+    return {
+      update(dt) {
+        const m = mouse(env), sm = (env.state && env.state.smear) || 0;
+        A.set(scratch.g.gain, m.speed < 300 && m.speed > 8 ? 0.012 : 0, 0.08);
+        A.set(scratch.pan.pan, Math.max(-1, Math.min(1, m.nx)), 0.1);
+        A.set(smear.g.gain, sm * 0.08, 0.06);
+        A.set(smear.pan.pan, Math.max(-1, Math.min(1, m.nx)), 0.1);
+        if (playing) {
+          while (nextAt < A.now() + 0.3) {
+            const at = Math.max(0, nextAt - A.now()), ch = prog[bar % prog.length];
+            const n = ch[beat % 4] - (beat === 3 && Math.random() < 0.5 ? 1 : 0);
+            A.pluck({ f: A.mtof(n), type: 'triangle', d: 0.5, g: 0.06, bright: 500, pan: 0.35, wet: 0.25, at });
+            A.burst({ kind: 'white', type: 'highpass', f: 7000, a: 0.001, d: 0.35, g: 0.018, pan: -0.3, wet: 0.3, at });
+            if (beat % 2 === 1) A.burst({ kind: 'white', type: 'highpass', f: 7500, a: 0.001, d: 0.15, g: 0.01, pan: -0.3, wet: 0.3, at: at + tempo * 0.66 });
+            nextAt += tempo; beat++; if (beat % 4 === 0) bar++;
+          }
+        }
+        if (siren(dt)) { const t0 = A.rand(0, 1); for (let i = 0; i < 4; i++) A.tone({ f: 720, f2: 960, type: 'triangle', a: 0.4, d: 1.4, g: 0.008, pan: 0.8, wet: 0.9, at: t0 + i * 1.3, lp: 1800 }); }
+        if (train(dt)) A.burst({ kind: 'brown', type: 'lowpass', f: 120, f2: 70, a: 1.5, d: 6, g: 0.14, pan: -0.2, wet: 0.3 }); // subway under the street
+      },
+      on: {
+        scrawl({ x }) { A.burst({ kind: 'white', type: 'bandpass', f: 3000, f2: 1800, q: 2, a: 0.01, d: 0.25, g: 0.03, pan: A.panX(x), wet: 0.15 }); },
+        cross({ x }) { for (let i = 0; i < 2; i++) A.burst({ kind: 'white', type: 'bandpass', f: 2200, f2: 3200, q: 1.5, a: 0.005, d: 0.14, g: 0.06, pan: A.panX(x), wet: 0.15, at: i * 0.12 }); },
+      },
+      click(x) { A.pluck({ f: A.mtof(A.pick([62, 65, 67, 69, 72])), type: 'sawtooth', d: 0.7, g: 0.035, bright: 1600, pan: A.panX(x), wet: 0.4 }); },
+    };
+  });
+
   // ---------------- Auto: built from the painting's mood ----------------
   S('auto', (A, env) => {
     const mode = (env.state && env.state.mode) || 'atmospheric';

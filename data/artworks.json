@@ -167,5 +167,20 @@
     "theme": "samarkand",
     "frame": "walnut",
     "commentary": ""
+  },
+  {
+    "id": "basquiat-untitled-1983",
+    "title": "Untitled",
+    "artist": "Jean-Michel Basquiat",
+    "year": "1983",
+    "medium": "Acrylic and oilstick on wood",
+    "collection": "Private collection",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Untitled_Jean-Michel_Basquiat_.webp",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Untitled_Jean-Michel_Basquiat_.webp",
+    "width": 443,
+    "height": 570,
+    "theme": "downtown",
+    "frame": "white-float",
+    "commentary": ""
   }
 ]
