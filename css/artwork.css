@@ -174,3 +174,19 @@ body {
 body.bg-off #scene { opacity: 0; pointer-events: none; }
 body.bg-off { background: radial-gradient(120% 90% at 50% 40%, color-mix(in srgb, var(--bg) 70%, #3a3630), var(--bg)) !important; }
 @media (max-width: 560px) { .bg-toggle { padding: 8px 10px; letter-spacing: .1em; } .topbar__right { gap: 8px; } }
+
+/* ---------- arriving through the painting ---------- */
+.portal { display: none; }
+.via-portal .portal {
+  display: block; position: fixed; inset: -6%; z-index: 41; pointer-events: none;
+  background: center / cover no-repeat; filter: brightness(1.12);
+  transform: scale(1.25); transform-origin: 50% 50%;
+  transition: transform 1.9s cubic-bezier(.15, .6, .25, 1), opacity 1.5s ease .15s, filter 1.6s ease;
+}
+.via-portal .intro { display: none; }
+.via-portal #scene { transform: scale(1.18); transition: transform 2.4s cubic-bezier(.15, .6, .25, 1); }
+.via-portal .stage { transform: scale(1.35); transition: transform 2s cubic-bezier(.15, .6, .25, 1) .2s; }
+.via-portal.portal-out .portal { transform: scale(1.9); opacity: 0; filter: brightness(1.4) blur(14px); }
+.via-portal.portal-out #scene { transform: none; }
+.via-portal.portal-out .stage { transform: none; }
+@media (prefers-reduced-motion: reduce) { .via-portal .portal { transition: opacity .6s; transform: none; } .via-portal.portal-out .portal { transform: none; filter: none; } }

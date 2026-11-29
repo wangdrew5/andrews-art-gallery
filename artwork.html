@@ -12,6 +12,22 @@
 </head>
 <body>
   <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="portal" id="portal" aria-hidden="true"></div>
+  <script>
+    // arriving from the gallery: begin inside the painting's surface
+    (function () {
+      try {
+        var p = JSON.parse(sessionStorage.getItem('aag.portal') || 'null');
+        sessionStorage.removeItem('aag.portal');
+        var id = new URLSearchParams(location.search).get('id');
+        if (p && p.src && p.id === id) {
+          var el = document.getElementById('portal');
+          el.style.backgroundImage = 'url("' + p.src.replace(/"/g, '%22') + '")';
+          document.documentElement.classList.add('via-portal');
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <header class="topbar">
     <a class="back" href="index.html" id="back"><span aria-hidden="true">←</span> The gallery</a>

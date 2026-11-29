@@ -81,31 +81,51 @@
   window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { render(); document.querySelectorAll('.piece').forEach((p) => p.classList.add('is-in')); }, 200); });
 
   // ---------- walking into a painting ----------
+  // The camera moves forward: the wall rushes past, the frame slides off the edges of the
+  // screen, and the canvas surface fills your view. The room then opens from inside it.
+  let entering = false;
   function enter(art, frame) {
+    if (entering) return; entering = true;
     const layer = document.getElementById('transition');
     const r = frame.getBoundingClientRect();
+    const canvas = frame.querySelector('.frame__canvas');
+    const cr = canvas.getBoundingClientRect();
+    const imgEl = frame.querySelector('img');
     const ghost = frame.cloneNode(true);
     ghost.classList.add('ghost');
     ghost.querySelector('.lamp')?.remove();
-    Object.assign(ghost.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, transformOrigin: '0 0' });
-    const veil = document.createElement('div'); veil.className = 'veil';
+    // grow about the centre of the canvas until it more than covers the screen
+    const ccx = cr.left + cr.width / 2, ccy = cr.top + cr.height / 2;
+    const s = Math.max(innerWidth / cr.width, innerHeight / cr.height) * 1.25;
+    Object.assign(ghost.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0,
+      transformOrigin: `${ccx - r.left}px ${ccy - r.top}px` });
     layer.innerHTML = '';
-    layer.append(veil, ghost);
-    const target = Math.min((window.innerHeight * 0.78) / r.height, (window.innerWidth * 0.6) / r.width);
-    const tx = window.innerWidth / 2 - (r.width * target) / 2 - r.left;
-    const ty = window.innerHeight / 2 - (r.height * target) / 2 - r.top;
+    layer.append(ghost);
+    frame.style.visibility = 'hidden';
+    // the rest of the wall comes toward you too, a little slower (parallax), and blurs past
+    const movers = [document.querySelector('.hero'), hang, document.querySelector('.floor')].filter(Boolean);
+    movers.forEach((el) => {
+      const er = el.getBoundingClientRect();
+      el.style.transformOrigin = `${ccx - er.left}px ${ccy - er.top}px`;
+    });
+    document.body.classList.add('entering');
     requestAnimationFrame(() => requestAnimationFrame(() => {
       layer.classList.add('go');
-      ghost.style.transform = `translate(${tx}px, ${ty}px) scale(${target})`;
-      ghost.style.opacity = '0.0';
-      ghost.style.transitionProperty = 'transform, opacity';
-      ghost.style.transitionDuration = '.9s, .9s';
-      ghost.style.transitionDelay = '0s, .35s';
+      ghost.style.transform = `translate(${innerWidth / 2 - ccx}px, ${innerHeight / 2 - ccy}px) scale(${s})`;
+      movers.forEach((el) => { el.style.transform = `translate(${innerWidth / 2 - ccx}px, ${innerHeight / 2 - ccy}px) scale(${Math.min(6, s * 0.55)})`; });
     }));
-    try { sessionStorage.setItem('aag.entered', '1'); } catch {}
-    setTimeout(() => { location.href = `artwork.html?id=${encodeURIComponent(art.id)}`; }, 820);
+    try {
+      sessionStorage.setItem('aag.portal', JSON.stringify({ id: art.id, src: (imgEl && (imgEl.currentSrc || imgEl.src)) || '' }));
+    } catch {}
+    setTimeout(() => { location.href = `artwork.html?id=${encodeURIComponent(art.id)}`; }, 1150);
   }
-  window.addEventListener('pageshow', (e) => { if (e.persisted) { const l = document.getElementById('transition'); l.classList.remove('go'); l.innerHTML = ''; } });
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    const l = document.getElementById('transition'); l.classList.remove('go'); l.innerHTML = '';
+    entering = false; document.body.classList.remove('entering');
+    document.querySelectorAll('.hero, .hang, .floor').forEach((el) => { el.style.transform = ''; });
+    document.querySelectorAll('.frame').forEach((f) => { f.style.visibility = ''; });
+  });
 
   // ---------- curator ----------
   function tools(art, i) {

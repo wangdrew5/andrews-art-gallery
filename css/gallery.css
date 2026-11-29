@@ -159,9 +159,13 @@ body {
 
 /* ---------- page transition ---------- */
 .transition { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
-.transition .ghost { position: fixed; transition: all .9s cubic-bezier(.7, 0, .2, 1); }
-.transition .veil { position: fixed; inset: 0; background: #0c0b0a; opacity: 0; transition: opacity .8s ease .15s; }
-.transition.go .veil { opacity: 1; }
+.transition .ghost { position: fixed; transition: transform 1.15s cubic-bezier(.6, 0, .85, .35), filter 1.15s ease-in; will-change: transform; }
+.transition.go .ghost { filter: brightness(1.12); }
+/* walking forward: the wall swells past you and goes soft at the edges of vision */
+.hero, .hang, .floor { transition: transform 1.15s cubic-bezier(.6, 0, .85, .35), opacity .9s ease .25s, filter 1.15s ease-in; }
+.entering .hero, .entering .hang, .entering .floor { opacity: 0; filter: blur(3px); }
+.entering .fab, .entering .archive { opacity: 0; transition: opacity .4s; }
+.entering { overflow: hidden; }
 
 /* ---------- dialogs ---------- */
 .dialog {

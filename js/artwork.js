@@ -122,7 +122,14 @@
   Sound.start(Scene.themes[themeName] ? themeName : 'auto', scene.env);
   addEventListener('resize', () => { applySize(); });
 
-  requestAnimationFrame(() => document.body.classList.add('ready'));
+  requestAnimationFrame(() => {
+    document.body.classList.add('ready');
+    // step out of the canvas surface into the painting's world
+    if (document.documentElement.classList.contains('via-portal')) {
+      requestAnimationFrame(() => document.documentElement.classList.add('portal-out'));
+      setTimeout(() => document.documentElement.classList.remove('via-portal', 'portal-out'), 2700);
+    }
+  });
   setTimeout(() => { tilt.style.transition = 'opacity 1.4s ease, transform .25s ease-out'; }, 1700);
 
   let seenHint = false;
