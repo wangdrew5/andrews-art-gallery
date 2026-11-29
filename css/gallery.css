@@ -159,13 +159,13 @@ body {
 
 /* ---------- page transition ---------- */
 .transition { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
-.transition .ghost { position: fixed; transition: transform 1.15s cubic-bezier(.6, 0, .85, .35), filter 1.15s ease-in; will-change: transform; }
+.transition .ghost { position: fixed; transition: transform 1.7s cubic-bezier(.55, 0, .8, .4), filter 1.7s ease-in; will-change: transform; }
 .transition.go .ghost { filter: brightness(1.12); }
 /* as you reach the canvas, everything softly dissolves into the painting's own colour */
-.transition .veil { position: fixed; inset: 0; opacity: 0; transition: opacity .5s ease-in .6s; }
+.transition .veil { position: fixed; inset: 0; opacity: 0; transition: opacity .4s ease-in 1.3s; }
 .transition.go .veil { opacity: 1; }
 /* walking forward: the wall swells past you and goes soft at the edges of vision */
-.hero, .hang, .floor { transition: transform 1.15s cubic-bezier(.6, 0, .85, .35), opacity .9s ease .25s, filter 1.15s ease-in; }
+.hero, .hang, .floor { transition: transform 1.7s cubic-bezier(.55, 0, .8, .4), opacity 1.2s ease .4s, filter 1.7s ease-in; }
 .entering .hero, .entering .hang, .entering .floor { opacity: 0; filter: blur(3px); }
 .entering .fab, .entering .archive { opacity: 0; transition: opacity .4s; }
 .entering { overflow: hidden; }

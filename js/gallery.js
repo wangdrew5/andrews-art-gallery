@@ -142,7 +142,7 @@
     try {
       sessionStorage.setItem('aag.portal', JSON.stringify({ id: art.id, tone }));
     } catch {}
-    setTimeout(() => { location.href = `artwork.html?id=${encodeURIComponent(art.id)}`; }, 1250);
+    setTimeout(() => { location.href = `artwork.html?id=${encodeURIComponent(art.id)}`; }, 1720);
   }
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;

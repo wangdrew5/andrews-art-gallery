@@ -55,7 +55,7 @@
   });
   loaded.then(() => { if (!art.width && img.naturalWidth) { art.width = img.naturalWidth; art.height = img.naturalHeight; applySize(); } });
   // the auto scene builds its colours from the painting, so give it longer to arrive
-  await Promise.race([loaded, new Promise((r) => setTimeout(r, themeName === 'auto' ? 9000 : 1200))]);
+  await Promise.race([loaded, new Promise((r) => setTimeout(r, themeName === 'auto' ? 9000 : document.documentElement.classList.contains('via-portal') ? 350 : 1200))]);
   await themeReady;
 
   // if a scene failed to load, fall back to the auto scene rather than leaving the room dark
