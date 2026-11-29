@@ -13,6 +13,7 @@
 <body>
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="portal" id="portal" aria-hidden="true"></div>
+  <div class="portal-veil" id="portalVeil" aria-hidden="true"></div>
   <script>
     // arriving from the gallery: begin inside the painting's surface
     (function () {
@@ -23,6 +24,9 @@
         if (p && p.src && p.id === id) {
           var el = document.getElementById('portal');
           el.style.backgroundImage = 'url("' + p.src.replace(/"/g, '%22') + '")';
+          var tone = /^(#[0-9a-f]{3,8}|rgb\(\d+,\d+,\d+\))$/i.test(p.tone || '') ? p.tone : '#cfc6b8';
+          document.getElementById('portalVeil').style.background = tone;
+          document.documentElement.style.background = tone;
           document.documentElement.classList.add('via-portal');
         }
       } catch (e) {}

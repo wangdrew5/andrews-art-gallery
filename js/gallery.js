@@ -80,6 +80,30 @@
   let resizeT;
   window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { render(); document.querySelectorAll('.piece').forEach((p) => p.classList.add('is-in')); }, 200); });
 
+  // ---------- each painting's overall colour, for fading through it ----------
+  // sampled once per browser from a CORS copy of the thumbnail, then remembered
+  const TONE_KEY = 'aag.tones';
+  let tones = {};
+  try { tones = JSON.parse(localStorage.getItem(TONE_KEY) || '{}'); } catch {}
+  function sampleTone(art) {
+    if (tones[art.id]) return;
+    const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = 12; c.height = 12;
+        const x = c.getContext('2d'); x.drawImage(im, 0, 0, 12, 12);
+        const d = x.getImageData(0, 0, 12, 12).data; let r = 0, g = 0, b = 0;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+        const n = d.length / 4;
+        tones[art.id] = `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`;
+        localStorage.setItem(TONE_KEY, JSON.stringify(tones));
+      } catch {}
+    };
+    im.src = Store.src(art.thumb || art.image);
+  }
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
+  setTimeout(() => idle(() => artworks.forEach(sampleTone)), 2500);
+
   // ---------- walking into a painting ----------
   // The camera moves forward: the wall rushes past, the frame slides off the edges of the
   // screen, and the canvas surface fills your view. The room then opens from inside it.
@@ -99,8 +123,10 @@
     const s = Math.max(innerWidth / cr.width, innerHeight / cr.height) * 1.25;
     Object.assign(ghost.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0,
       transformOrigin: `${ccx - r.left}px ${ccy - r.top}px` });
+    const tone = tones[art.id] || '#cfc6b8';
+    const veil = document.createElement('div'); veil.className = 'veil'; veil.style.background = tone;
     layer.innerHTML = '';
-    layer.append(ghost);
+    layer.append(ghost, veil);
     frame.style.visibility = 'hidden';
     // the rest of the wall comes toward you too, a little slower (parallax), and blurs past
     const movers = [document.querySelector('.hero'), hang, document.querySelector('.floor')].filter(Boolean);
@@ -115,9 +141,9 @@
       movers.forEach((el) => { el.style.transform = `translate(${innerWidth / 2 - ccx}px, ${innerHeight / 2 - ccy}px) scale(${Math.min(6, s * 0.55)})`; });
     }));
     try {
-      sessionStorage.setItem('aag.portal', JSON.stringify({ id: art.id, src: (imgEl && (imgEl.currentSrc || imgEl.src)) || '' }));
+      sessionStorage.setItem('aag.portal', JSON.stringify({ id: art.id, tone, src: (imgEl && (imgEl.currentSrc || imgEl.src)) || '' }));
     } catch {}
-    setTimeout(() => { location.href = `artwork.html?id=${encodeURIComponent(art.id)}`; }, 1150);
+    setTimeout(() => { location.href = `artwork.html?id=${encodeURIComponent(art.id)}`; }, 1250);
   }
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
