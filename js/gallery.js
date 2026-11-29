@@ -114,7 +114,6 @@
     const r = frame.getBoundingClientRect();
     const canvas = frame.querySelector('.frame__canvas');
     const cr = canvas.getBoundingClientRect();
-    const imgEl = frame.querySelector('img');
     const ghost = frame.cloneNode(true);
     ghost.classList.add('ghost');
     ghost.querySelector('.lamp')?.remove();
@@ -141,7 +140,7 @@
       movers.forEach((el) => { el.style.transform = `translate(${innerWidth / 2 - ccx}px, ${innerHeight / 2 - ccy}px) scale(${Math.min(6, s * 0.55)})`; });
     }));
     try {
-      sessionStorage.setItem('aag.portal', JSON.stringify({ id: art.id, tone, src: (imgEl && (imgEl.currentSrc || imgEl.src)) || '' }));
+      sessionStorage.setItem('aag.portal', JSON.stringify({ id: art.id, tone }));
     } catch {}
     setTimeout(() => { location.href = `artwork.html?id=${encodeURIComponent(art.id)}`; }, 1250);
   }

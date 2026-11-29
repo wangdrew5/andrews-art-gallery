@@ -162,7 +162,7 @@ body {
 .transition .ghost { position: fixed; transition: transform 1.15s cubic-bezier(.6, 0, .85, .35), filter 1.15s ease-in; will-change: transform; }
 .transition.go .ghost { filter: brightness(1.12); }
 /* as you reach the canvas, everything softly dissolves into the painting's own colour */
-.transition .veil { position: fixed; inset: 0; opacity: 0; transition: opacity .55s ease-in .7s; }
+.transition .veil { position: fixed; inset: 0; opacity: 0; transition: opacity .5s ease-in .6s; }
 .transition.go .veil { opacity: 1; }
 /* walking forward: the wall swells past you and goes soft at the edges of vision */
 .hero, .hang, .floor { transition: transform 1.15s cubic-bezier(.6, 0, .85, .35), opacity .9s ease .25s, filter 1.15s ease-in; }

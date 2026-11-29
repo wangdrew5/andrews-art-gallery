@@ -126,8 +126,9 @@
     document.body.classList.add('ready');
     // step out of the canvas surface into the painting's world
     if (document.documentElement.classList.contains('via-portal')) {
-      requestAnimationFrame(() => document.documentElement.classList.add('portal-out'));
-      setTimeout(() => document.documentElement.classList.remove('via-portal', 'portal-out'), 2700);
+      const veil = $('portalVeil');
+      requestAnimationFrame(() => { document.documentElement.classList.add('portal-out'); if (veil) veil.style.opacity = '0'; });
+      setTimeout(() => { document.documentElement.classList.remove('via-portal', 'portal-out'); if (veil) veil.remove(); }, 2400);
     }
   });
   setTimeout(() => { tilt.style.transition = 'opacity 1.4s ease, transform .25s ease-out'; }, 1700);

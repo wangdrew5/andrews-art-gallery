@@ -176,21 +176,10 @@ body.bg-off { background: radial-gradient(120% 90% at 50% 40%, color-mix(in srgb
 @media (max-width: 560px) { .bg-toggle { padding: 8px 10px; letter-spacing: .1em; } .topbar__right { gap: 8px; } }
 
 /* ---------- arriving through the painting ---------- */
-.portal { display: none; }
-.via-portal .portal {
-  display: block; position: fixed; inset: -6%; z-index: 41; pointer-events: none;
-  background: center / cover no-repeat; filter: brightness(1.12);
-  transform: scale(1.25); transform-origin: 50% 50%;
-  transition: transform 1.9s cubic-bezier(.15, .6, .25, 1), opacity 1.5s ease .15s, filter 1.6s ease;
-}
+/* the colour veil itself is styled inline in artwork.html; this only adds the gentle settle */
 .via-portal .intro { display: none; }
-.portal-veil { display: none; }
-.via-portal .portal-veil { display: block; position: fixed; inset: 0; z-index: 42; pointer-events: none; transition: opacity 1.1s ease .1s; }
-.via-portal.portal-out .portal-veil { opacity: 0; }
 .via-portal body { background: transparent !important; }
-.via-portal #scene { transform: scale(1.18); transition: transform 2.4s cubic-bezier(.15, .6, .25, 1); }
-.via-portal .stage { transform: scale(1.35); transition: transform 2s cubic-bezier(.15, .6, .25, 1) .2s; }
-.via-portal.portal-out .portal { transform: scale(1.9); opacity: 0; filter: brightness(1.4) blur(14px); }
-.via-portal.portal-out #scene { transform: none; }
-.via-portal.portal-out .stage { transform: none; }
-@media (prefers-reduced-motion: reduce) { .via-portal .portal { transition: opacity .6s; transform: none; } .via-portal.portal-out .portal { transform: none; filter: none; } }
+.via-portal #scene { transform: scale(1.08); transition: transform 2.2s cubic-bezier(.15, .6, .25, 1); }
+.via-portal .stage { transform: scale(1.12); transition: transform 1.8s cubic-bezier(.15, .6, .25, 1); }
+.via-portal.portal-out #scene, .via-portal.portal-out .stage { transform: none; }
+@media (prefers-reduced-motion: reduce) { .via-portal #scene, .via-portal .stage { transform: none; } }
